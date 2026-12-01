@@ -1,6 +1,19 @@
 // src/db/types.ts
+
+export type AppLanguage = 'en' | 'fa';
+export type CalendarType = 'gregorian' | 'jalali';
+
+export type SettingKey =
+  | 'language'
+  | 'calendar_type'
+  | 'base_currency'
+  | 'number_format'
+  | 'date_format'
+  | 'tags_enabled'
+  | 'default_tag_id';
+
 export interface UserSetting {
-  key: string;
+  key: SettingKey | string;
   value: string;
 }
 
@@ -9,56 +22,59 @@ export type AccountType =
   | 'BANK_CHECKING'
   | 'BANK_SAVINGS'
   | 'CREDIT_CARD'
-  | 'NON_MONETARY';
+  | 'NON_MONETARY'; // Gold coins, metals, shares, foreign currency lots
 
 export interface Account {
   id?: number;
-  name: string;               // e.g., "Main Bank", "Cash", "Gold Coin"
+  name: string;
   accountType: AccountType;
-  currencyOrUnit: string;     // e.g., "USD", "EUR", "coin", "share", "gram"
-  initialBalance: number;     // Integer minor units (money) OR decimal (non-monetary)
+  currencyOrUnit: string; // e.g., 'USD', 'IRR', 'coin', 'gram', 'share'
+  initialBalance: number; // Minor units (fiat) or scaled units (non-monetary)
   cachedBalance: number;
   colorHex: string;
   iconName?: string;
-  cardLastFour?: string;
-  isArchived: number;         // 0 or 1
-  createdAt: number;
+  cardLastFour?: string; // ASCII digits 0-9 only
+  isArchived: number; // 0 or 1
+  createdAt: number; // Unix epoch (ms)
 }
 
 export interface AssetLot {
   id?: number;
   accountId: number;
   purchaseTransactionId?: number;
-  quantityBought: number;     // Decimal supported (e.g., 2, 0.5, 3.25)
+  quantityBought: number;
   quantityRemaining: number;
-  unitBuyPrice: number;       // Integer minor units in base currency
+  unitBuyPrice: number; // Minor units in base currency
   exchangeRateUsed?: string;
-  description?: string;       // Dealer, purity, or note
-  purchasedAt: number;
+  dealerOrNote?: string;
+  purchasedAt: number; // Unix epoch (ms)
 }
 
-// Unified categories — usable for both inflows (refunds/income) and outflows (expenses)
 export interface Category {
   id?: number;
-  parentId?: number | null;
-  name: string;
+  parentId?: number | null; // null/undefined = Main Category, number = Subcategory
+  name: string; // English / default display name
+  nameFa?: string; // Optional Persian label for predefined or bilingual categories
   colorHex: string;
   iconName?: string;
   isSystemPredefined: number; // 0 or 1
-  isDeleted: number;          // 0 or 1
+  isDeleted: number; // 0 or 1 (soft delete)
 }
 
 export interface Tag {
   id?: number;
   name: string;
+  nameFa?: string;
   colorHex: string;
 }
 
+export type ContactType = 'PERSON' | 'BANK' | 'MERCHANT';
+
 export interface Contact {
   id?: number;
-  name: string;               // Acts as Payee, Payer, Lender, or Borrower
-  contactType: 'PERSON' | 'BANK' | 'MERCHANT';
-  description?: string;
+  name: string;
+  contactType: ContactType;
+  notes?: string;
 }
 
 export type DebtContractType =
@@ -68,29 +84,35 @@ export type DebtContractType =
   | 'BANK_LOAN'
   | 'BNPL';
 
-export type DebtStatus = 'ACTIVE' | 'CLEARED' | 'FORGIVEN' | 'ARCHIVED';
+export type DebtContractStatus =
+  | 'ACTIVE'
+  | 'CLEARED'
+  | 'FORGIVEN'
+  | 'ARCHIVED';
 
 export interface DebtContract {
   id?: number;
   contactId: number;
-  title: string;              // e.g., "Loan to Mum (Car)", "Home Mortgage"
+  title: string;
   contractType: DebtContractType;
-  principalAmount: number;    // Integer minor units
-  remainingAmount: number;    // Integer minor units; hits 0 -> CLEARED
-  status: DebtStatus;
-  nextDueDate?: number;
-  description?: string;
+  principalAmount: number; // Minor units
+  remainingAmount: number; // Minor units
+  status: DebtContractStatus;
+  nextDueDate?: number; // Unix epoch (ms)
+  notes?: string;
   createdAt: number;
 }
+
+export type InstallmentStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'OVERDUE';
 
 export interface DebtInstallment {
   id?: number;
   debtContractId: number;
   installmentNumber: number;
-  dueDate: number;
-  expectedAmount: number;     // Integer minor units
-  paidAmount: number;         // Integer minor units
-  status: 'PENDING' | 'PARTIAL' | 'PAID' | 'OVERDUE';
+  dueDate: number; // Unix epoch (ms)
+  expectedAmount: number; // Minor units
+  paidAmount: number; // Minor units
+  status: InstallmentStatus;
   paymentTransactionId?: number;
 }
 
@@ -99,13 +121,13 @@ export type TransactionDirection = 'INFLOW' | 'OUTFLOW' | 'TRANSFER';
 export interface Transaction {
   id?: number;
   accountId: number;
-  toAccountId?: number;
+  toAccountId?: number; // Populated when direction === 'TRANSFER'
   direction: TransactionDirection;
-  totalAmount: number;
-  transactionDate: number;
+  totalAmount: number; // Minor units; derived from sum of TransactionSplits
+  transactionDate: number; // Unix epoch (ms)
   contactId?: number;
-  tagIds: number[];
-  description?: string;
+  tagIds: number[]; // MultiEntry indexed in Dexie
+  description?: string; // Free-text (Persian digits allowed)
   createdAt: number;
 }
 
@@ -114,9 +136,49 @@ export type DebtRole = 'PRINCIPAL' | 'INTEREST';
 export interface TransactionSplit {
   id?: number;
   transactionId: number;
-  categoryId?: number;        // Optional for pure transfers or pure debt principal
-  debtContractId?: number;
-  debtRole?: DebtRole;        // Set when split applies to a debt principal or interest
-  amount: number;             // Positive integer minor units; splits sum to totalAmount
-  description?: string;       // Optional note for this specific split line
+  amount: number; // Minor units
+  categoryId?: number; // Optional when split is pure debt principal
+  debtContractId?: number; // Isolated on splits for multi-debt / mixed wires
+  debtRole?: DebtRole;
+  description?: string; // Free-text (Persian digits allowed)
+}
+
+export type BudgetPeriod = 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+
+export interface Budget {
+  id?: number;
+  categoryId: number;
+  amountLimit: number; // Minor units
+  period: BudgetPeriod;
+  isActive: number; // 0 or 1
+  createdAt: number;
+}
+
+export type SavingsGoalStatus = 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
+
+export interface SavingsGoal {
+  id?: number;
+  name: string;
+  targetAmount: number; // Minor units
+  currentAmount: number; // Minor units
+  linkedAccountId?: number;
+  targetDate?: number; // Unix epoch (ms)
+  colorHex: string;
+  status: SavingsGoalStatus;
+  createdAt: number;
+}
+
+export type ReminderRecurrence = 'NONE' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+
+export interface Reminder {
+  id?: number;
+  title: string;
+  amount?: number; // Optional expected amount in minor units
+  dueDate: number; // Unix epoch (ms)
+  recurrence: ReminderRecurrence;
+  relatedDebtContractId?: number;
+  relatedCategoryId?: number;
+  isCompleted: number; // 0 or 1
+  notes?: string; // Free-text (Persian digits allowed)
+  createdAt: number;
 }
