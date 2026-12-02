@@ -1,5 +1,6 @@
 // src/components/layout/MobileShell.tsx
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AppBar,
   BottomNavigation,
@@ -24,14 +25,6 @@ interface MobileShellProps {
   children: ReactNode;
 }
 
-const ROUTE_TITLES: Record<AppRoute, string> = {
-  ledger: 'Zar Wallet',
-  accounts: 'Accounts',
-  debts: 'Debts & Loans',
-  assets: 'Asset Lots',
-  settings: 'Settings & Preferences',
-};
-
 function MenuIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -45,7 +38,16 @@ export function MobileShell({
   onNavigate,
   children,
 }: MobileShellProps) {
+  const { t } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const routeTitles: Record<AppRoute, string> = {
+    ledger: t('app.title'),
+    accounts: t('nav.accounts'),
+    debts: t('nav.debts'),
+    assets: t('nav.assets'),
+    settings: t('nav.settings'),
+  };
 
   const handleSelect = (route: AppRoute) => {
     onNavigate(route);
@@ -61,7 +63,6 @@ export function MobileShell({
         justifyContent: 'center',
       }}
     >
-      {/* Mobile-ratio container (full width on phones, 430px phone frame on desktop) */}
       <Box
         sx={{
           width: '100%',
@@ -74,7 +75,6 @@ export function MobileShell({
           position: 'relative',
         }}
       >
-        {/* Top App Bar */}
         <AppBar position="sticky" color="default" sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Toolbar sx={{ minHeight: 56 }}>
             <IconButton
@@ -87,12 +87,12 @@ export function MobileShell({
               <MenuIcon />
             </IconButton>
             <Typography variant="h6" component="h1" sx={{ fontWeight: 700, flexGrow: 1 }}>
-              {ROUTE_TITLES[activeRoute]}
+              {routeTitles[activeRoute]}
             </Typography>
           </Toolbar>
         </AppBar>
 
-        {/* Sidebar Drawer */}
+        {/* With stylis-plugin-rtl + theme.direction='rtl', anchor="left" automatically opens from the right in RTL */}
         <Drawer
           anchor="left"
           open={drawerOpen}
@@ -101,77 +101,49 @@ export function MobileShell({
         >
           <Box sx={{ p: 2.5 }}>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              Zar Wallet
+              {t('app.title')}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              Offline Personal Finance
+              {t('app.subtitle')}
             </Typography>
           </Box>
           <Divider />
           <List>
-            <ListItemButton
-              selected={activeRoute === 'ledger'}
-              onClick={() => handleSelect('ledger')}
-            >
-              <ListItemText primary="Ledger" secondary="Expense, Income, Transfer" />
+            <ListItemButton selected={activeRoute === 'ledger'} onClick={() => handleSelect('ledger')}>
+              <ListItemText primary={t('nav.ledger')} />
             </ListItemButton>
-            <ListItemButton
-              selected={activeRoute === 'accounts'}
-              onClick={() => handleSelect('accounts')}
-            >
-              <ListItemText primary="Accounts & Cards" />
+            <ListItemButton selected={activeRoute === 'accounts'} onClick={() => handleSelect('accounts')}>
+              <ListItemText primary={t('nav.accounts')} />
             </ListItemButton>
-            <ListItemButton
-              selected={activeRoute === 'debts'}
-              onClick={() => handleSelect('debts')}
-            >
-              <ListItemText primary="Debts & Loans" />
+            <ListItemButton selected={activeRoute === 'debts'} onClick={() => handleSelect('debts')}>
+              <ListItemText primary={t('nav.debts')} />
             </ListItemButton>
-            <ListItemButton
-              selected={activeRoute === 'assets'}
-              onClick={() => handleSelect('assets')}
-            >
-              <ListItemText primary="Asset Lots" secondary="Gold, Metals, Shares" />
+            <ListItemButton selected={activeRoute === 'assets'} onClick={() => handleSelect('assets')}>
+              <ListItemText primary={t('nav.assets')} />
             </ListItemButton>
           </List>
           <Divider />
           <List>
-            <ListItemButton
-              selected={activeRoute === 'settings'}
-              onClick={() => handleSelect('settings')}
-            >
-              <ListItemText
-                primary="Settings & Preferences"
-                secondary="Language, Calendar, Currency, Tags"
-              />
+            <ListItemButton selected={activeRoute === 'settings'} onClick={() => handleSelect('settings')}>
+              <ListItemText primary={t('nav.settings')} />
             </ListItemButton>
           </List>
         </Drawer>
 
-        {/* Scrollable Page Content */}
         <Box component="main" sx={{ flex: 1, overflowY: 'auto', p: 2, pb: 9 }}>
           {children}
         </Box>
 
-        {/* Bottom Navigation */}
-        <Paper
-          sx={{
-            position: 'sticky',
-            bottom: 0,
-            borderTop: 1,
-            borderColor: 'divider',
-            zIndex: 10,
-          }}
-        >
+        <Paper sx={{ position: 'sticky', bottom: 0, borderTop: 1, borderColor: 'divider', zIndex: 10 }}>
           <BottomNavigation
             showLabels
             value={activeRoute === 'settings' ? false : activeRoute}
             onChange={(_, nextRoute: AppRoute) => onNavigate(nextRoute)}
           >
-            <BottomNavigationAction label="Ledger" value="ledger" />
-            <BottomNavigationAction label="Accounts" value="accounts" />
-            <BottomNavigationAction label="Debts" value="debts" />
-            <BottomNavigationAction label="Assets" value="assets" />
+            <BottomNavigationAction label={t('nav.ledger')} value="ledger" />
+            <BottomNavigationAction label={t('nav.accounts')} value="accounts" />
+            <BottomNavigationAction label={t('nav.debts')} value="debts" />
+            <BottomNavigationAction label={t('nav.assets')} value="assets" />
           </BottomNavigation>
         </Paper>
       </Box>

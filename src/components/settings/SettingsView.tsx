@@ -1,6 +1,7 @@
 // src/components/settings/SettingsView.tsx
 import { Fragment, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useTranslation } from 'react-i18next';
 import {
   Card,
   Divider,
@@ -13,6 +14,9 @@ import {
 } from '@mui/material';
 import { db } from '../../db/database';
 import type { SettingKey } from '../../db/types';
+import { getLanguageConfig } from '../../i18n';
+import { PinSetupOutlet } from './PinSetupOutlet';
+import { CategoriesOutlet } from './CategoriesOutlet';
 import {
   BackupOutlet,
   ContactsOutlet,
@@ -21,9 +25,6 @@ import {
   DisplayOutlet,
   LanguageOutlet,
 } from './SettingsOutlets';
-import { PinSetupOutlet } from './PinSetupOutlet';
-import { CategoriesOutlet } from './CategoriesOutlet';
-import { hasPinCode } from '../../utils/pinSecurity';
 
 export type SettingsSectionId =
   | 'pin'
@@ -35,52 +36,40 @@ export type SettingsSectionId =
   | 'contacts'
   | 'language';
 
-interface SettingsMenuItem {
-  id: SettingsSectionId;
-  title: string;
-  subtitle: (settings: Record<string, string>) => string;
-}
-
-const SETTINGS_ITEMS: SettingsMenuItem[] = [
-  { id: 'pin', title: 'PIN Setup', subtitle: () => (hasPinCode() ? 'Enabled' : 'Disabled') },
-  { id: 'backup', title: 'Backup', subtitle: () => 'Google Drive & Excel' },
-  {
-    id: 'date',
-    title: 'Date',
-    subtitle: (s) => `${s.calendar_type === 'jalali' ? 'Jalali' : 'Gregorian'} • ${s.date_format ?? 'YYYY-MM-DD'}`,
-  },
-  {
-    id: 'display',
-    title: 'Display',
-    subtitle: (s) => `Format ${s.number_format ?? '1,234.56'} • Tags ${s.tags_enabled === 'false' ? 'Off' : 'On'}`,
-  },
-  { id: 'currency', title: 'Currency', subtitle: (s) => s.base_currency ?? 'USD' },
-  { id: 'categories', title: 'Categories', subtitle: () => 'Categories & subcategories' },
-  { id: 'contacts', title: 'Contacts', subtitle: () => 'Payees, payers & lenders' },
-  {
-    id: 'language',
-    title: 'Languages',
-    subtitle: (s) => (s.language === 'fa' ? 'Persian (RTL)' : 'English (LTR)'),
-  },
-];
-
-function ChevronRightIcon() {
+function ChevronIcon({ isRtl }: { isRtl: boolean }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style={{ opacity: 0.5 }}>
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      style={{
+        opacity: 0.5,
+        transform: isRtl ? 'scaleX(-1)' : undefined,
+      }}
+    >
       <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
     </svg>
   );
 }
 
-function ArrowBackIcon() {
+function ArrowBackIcon({ isRtl }: { isRtl: boolean }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      style={{ transform: isRtl ? 'scaleX(-1)' : undefined }}
+    >
       <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
     </svg>
   );
 }
 
 export function SettingsView() {
+  const { t, i18n } = useTranslation();
+  const isRtl = getLanguageConfig(i18n.language).dir === 'rtl';
   const [activeSection, setActiveSection] = useState<SettingsSectionId | null>(null);
   const settingsRows = useLiveQuery(() => db.settings.toArray(), []) ?? [];
 
@@ -92,19 +81,29 @@ export function SettingsView() {
     await db.settings.put({ key, value });
   }
 
-  // Outlet view
+  const items: Array<{ id: SettingsSectionId; title: string }> = [
+    { id: 'pin', title: t('settings.pin') },
+    { id: 'backup', title: t('settings.backup') },
+    { id: 'date', title: t('settings.date') },
+    { id: 'display', title: t('settings.display') },
+    { id: 'currency', title: t('settings.currency') },
+    { id: 'categories', title: t('settings.categories') },
+    { id: 'contacts', title: t('settings.contacts') },
+    { id: 'language', title: t('settings.languages') },
+  ];
+
   if (activeSection) {
-    const activeItem = SETTINGS_ITEMS.find((item) => item.id === activeSection)!;
+    const activeItem = items.find((item) => item.id === activeSection)!;
 
     return (
       <Stack spacing={2}>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <IconButton
             size="small"
-            aria-label="Back to settings"
+            aria-label={t('common.back')}
             onClick={() => setActiveSection(null)}
           >
-            <ArrowBackIcon />
+            <ArrowBackIcon isRtl={isRtl} />
           </IconButton>
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {activeItem.title}
@@ -131,17 +130,16 @@ export function SettingsView() {
     );
   }
 
-  // Main settings list
   return (
     <Card>
       <List disablePadding>
-        {SETTINGS_ITEMS.map((item, index) => (
+        {items.map((item, index) => (
           <Fragment key={item.id}>
             <ListItemButton onClick={() => setActiveSection(item.id)}>
-              <ListItemText primary={item.title} secondary={item.subtitle(settings)} />
-              <ChevronRightIcon />
+              <ListItemText primary={item.title} />
+              <ChevronIcon isRtl={isRtl} />
             </ListItemButton>
-            {index < SETTINGS_ITEMS.length - 1 && <Divider component="li" />}
+            {index < items.length - 1 && <Divider component="li" />}
           </Fragment>
         ))}
       </List>
