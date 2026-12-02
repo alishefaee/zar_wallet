@@ -8,7 +8,8 @@ import {
   Typography,
 } from '@mui/material';
 import { theme } from './theme';
-import { seedDatabase } from './db/database';
+import i18n, { applyDocumentDirection } from './i18n';
+import { db, seedDatabase } from './db/database';
 import { requestPersistentStorage } from './utils/storage';
 import { MobileShell, type AppRoute } from './components/layout/MobileShell';
 import { SettingsView } from './components/settings/SettingsView';
@@ -33,6 +34,9 @@ export default function App() {
     let active = true;
     async function bootstrap() {
       await seedDatabase();
+      const savedLang = (await db.settings.get('language'))?.value ?? 'en';
+      await i18n.changeLanguage(savedLang);
+      applyDocumentDirection(savedLang);
       await requestPersistentStorage();
       if (active) setIsReady(true);
     }

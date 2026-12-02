@@ -1,6 +1,6 @@
 // src/db/types.ts
 
-export type AppLanguage = 'en' | 'fa';
+export type AppLanguage = string;
 export type CalendarType = 'gregorian' | 'jalali';
 
 export type SettingKey =
@@ -54,7 +54,6 @@ export interface Category {
   id?: number;
   parentId?: number | null; // null/undefined = Main Category, number = Subcategory
   name: string; // English / default display name
-  nameFa?: string; // Optional Persian label for predefined or bilingual categories
   colorHex: string;
   iconName?: string;
   isSystemPredefined: number; // 0 or 1
@@ -64,7 +63,6 @@ export interface Category {
 export interface Tag {
   id?: number;
   name: string;
-  nameFa?: string;
   colorHex: string;
 }
 

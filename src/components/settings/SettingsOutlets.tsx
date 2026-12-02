@@ -18,6 +18,8 @@ import {
 } from '@mui/material';
 import { db } from '../../db/database';
 import type { SettingKey } from '../../db/types';
+import { useTranslation } from 'react-i18next';
+import i18n, { SUPPORTED_LANGUAGES, applyDocumentDirection } from '../../i18n';
 
 export interface OutletProps {
   settings: Record<string, string>;
@@ -242,27 +244,36 @@ export function ContactsOutlet() {
 }
 
 export function LanguageOutlet({ settings, onUpdateSetting }: OutletProps) {
+  const { t } = useTranslation();
   const language = settings.language ?? 'en';
+
+  async function handleChange(code: string) {
+    await onUpdateSetting('language', code);
+    await i18n.changeLanguage(code);
+    applyDocumentDirection(code);
+  }
 
   return (
     <Card>
       <CardContent>
         <Stack spacing={2}>
           <FormControl fullWidth size="small">
-            <InputLabel id="lang-label">Language</InputLabel>
+            <InputLabel id="lang-label">{t('settings.languageLabel')}</InputLabel>
             <Select
               labelId="lang-label"
-              label="Language"
+              label={t('settings.languageLabel')}
               value={language}
-              onChange={(e) => onUpdateSetting('language', e.target.value)}
+              onChange={(e) => void handleChange(e.target.value)}
             >
-              <MenuItem value="en">English (LTR)</MenuItem>
-              <MenuItem value="fa">Persian / فارسی (RTL)</MenuItem>
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <MenuItem key={lang.code} value={lang.code}>
+                  {lang.label}
+                </MenuItem>
+              ))}
             </Select>
           </FormControl>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Calculations and dates always use English digits (0–9). Persian digits are allowed in
-            free-text notes and descriptions.
+            {t('settings.englishDigitsNote')}
           </Typography>
         </Stack>
       </CardContent>

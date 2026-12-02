@@ -1,0 +1,60 @@
+{
+  "app": {
+    "title": "Zar Wallet",
+    "subtitle": "Offline Personal Finance",
+    "loading": "Loading Zar Wallet"
+  },
+  "nav": {
+    "ledger": "Ledger",
+    "accounts": "Accounts",
+    "debts": "Debts & Loans",
+    "assets": "Asset Lots",
+    "settings": "Settings & Preferences"
+  },
+  "common": {
+    "add": "+ Add",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search...",
+    "back": "Back",
+    "none": "None",
+    "comingSoon": "Coming soon."
+  },
+  "settings": {
+    "pin": "PIN Setup",
+    "backup": "Backup",
+    "date": "Date",
+    "display": "Display",
+    "currency": "Currency",
+    "categories": "Categories",
+    "contacts": "Contacts",
+    "languages": "Languages",
+    "languageLabel": "App Language",
+    "englishDigitsNote": "Calculations, amounts, and dates always use English digits (0–9)."
+  },
+  "categories": {
+    "searchPlaceholder": "Search categories...",
+    "emptyTitle": "No categories found",
+    "emptySubtitle": "Try another search or add a new category.",
+    "subcategoryCount_one": "{{count}} subcategory",
+    "subcategoryCount_other": "{{count}} subcategories",
+    "addSubcategory": "+ Add Subcategory",
+    "newCategory": "New Category",
+    "newSubcategory": "New Subcategory ({{parent}})",
+    "editCategory": "Edit Category",
+    "editSubcategory": "Edit Subcategory",
+    "nameLabel": "Name",
+    "colorLabel": "Color",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteParentWarning": "This will remove the category and all of its subcategories from future transactions. Existing historical records will remain intact.",
+    "deleteSubWarning": "This will remove the subcategory from future transactions. Existing historical records will remain intact."
+  },
+  "errors": {
+    "categoryNameRequired": "Category name is required.",
+    "categoryDuplicate": "\"{{name}}\" already exists in this group.",
+    "categoryNotFound": "Category not found.",
+    "saveFailed": "Failed to save changes."
+  }
+}

@@ -15,7 +15,6 @@ import { db } from '../../db/database';
 import type { SettingKey } from '../../db/types';
 import {
   BackupOutlet,
-  CategoriesOutlet,
   ContactsOutlet,
   CurrencyOutlet,
   DateOutlet,
@@ -23,6 +22,7 @@ import {
   LanguageOutlet,
 } from './SettingsOutlets';
 import { PinSetupOutlet } from './PinSetupOutlet';
+import { CategoriesOutlet } from './CategoriesOutlet';
 import { hasPinCode } from '../../utils/pinSecurity';
 
 export type SettingsSectionId =

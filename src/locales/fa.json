@@ -1,0 +1,60 @@
+{
+  "app": {
+    "title": "زر والت",
+    "subtitle": "مدیریت مالی آفلاین",
+    "loading": "در حال بارگذاری زر والت"
+  },
+  "nav": {
+    "ledger": "تراکنش‌ها",
+    "accounts": "حساب‌ها",
+    "debts": "بدهی و وام",
+    "assets": "دارایی‌ها",
+    "settings": "تنظیمات و ترجیحات"
+  },
+  "common": {
+    "add": "+ افزودن",
+    "save": "ذخیره",
+    "cancel": "انصراف",
+    "delete": "حذف",
+    "edit": "ویرایش",
+    "search": "جستجو...",
+    "back": "بازگشت",
+    "none": "هیچ‌کدام",
+    "comingSoon": "به‌زودی."
+  },
+  "settings": {
+    "pin": "رمز عبور (PIN)",
+    "backup": "پشتیبان‌گیری",
+    "date": "تاریخ",
+    "display": "نمایش",
+    "currency": "واحد پول",
+    "categories": "دسته‌بندی‌ها",
+    "contacts": "مخاطبین",
+    "languages": "زبان‌ها",
+    "languageLabel": "زبان برنامه",
+    "englishDigitsNote": "اعداد در محاسبات، مبالغ و تاریخ‌ها همیشه انگلیسی (0–9) نمایش داده می‌شوند."
+  },
+  "categories": {
+    "searchPlaceholder": "جستجوی دسته‌بندی...",
+    "emptyTitle": "دسته‌بندی یافت نشد",
+    "emptySubtitle": "عبارت دیگری جستجو کنید یا دسته‌بندی جدید بسازید.",
+    "subcategoryCount_one": "{{count}} زیردسته",
+    "subcategoryCount_other": "{{count}} زیردسته",
+    "addSubcategory": "+ افزودن زیردسته",
+    "newCategory": "دسته‌بندی جدید",
+    "newSubcategory": "زیردسته جدید ({{parent}})",
+    "editCategory": "ویرایش دسته‌بندی",
+    "editSubcategory": "ویرایش زیردسته",
+    "nameLabel": "نام",
+    "colorLabel": "رنگ",
+    "deleteTitle": "حذف {{name}}؟",
+    "deleteParentWarning": "این دسته‌بندی و تمام زیردسته‌های آن برای تراکنش‌های آینده حذف می‌شوند. تراکنش‌های قبلی بدون تغییر باقی می‌مانند.",
+    "deleteSubWarning": "این زیردسته برای تراکنش‌های آینده حذف می‌شود. تراکنش‌های قبلی بدون تغییر باقی می‌مانند."
+  },
+  "errors": {
+    "categoryNameRequired": "وارد کردن نام دسته‌بندی الزامی است.",
+    "categoryDuplicate": "«{{name}}» در این گروه از قبل وجود دارد.",
+    "categoryNotFound": "دسته‌بندی یافت نشد.",
+    "saveFailed": "ذخیره تغییرات ناموفق بود."
+  }
+}
