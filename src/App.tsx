@@ -1,5 +1,10 @@
 // src/App.tsx
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CacheProvider } from '@emotion/react';
+import createCache from '@emotion/cache';
+import { prefixer } from 'stylis';
+import rtlPlugin from 'stylis-plugin-rtl';
+import { useTranslation } from 'react-i18next';
 import {
   ThemeProvider,
   CssBaseline,
@@ -7,21 +12,38 @@ import {
   CircularProgress,
   Typography,
 } from '@mui/material';
-import { theme } from './theme';
-import i18n, { applyDocumentDirection } from './i18n';
+import { createAppTheme } from './theme';
 import { db, seedDatabase } from './db/database';
 import { requestPersistentStorage } from './utils/storage';
 import { MobileShell, type AppRoute } from './components/layout/MobileShell';
 import { SettingsView } from './components/settings/SettingsView';
 import { hasPinCode } from './utils/pinSecurity';
 import { PinLockScreen } from './components/security/PinLockScreen';
+import i18n, { applyDocumentDirection, getLanguageConfig } from './i18n';
+
+const ltrCache = createCache({ key: 'muiltr' });
+const rtlCache = createCache({
+  key: 'muirtl',
+  stylisPlugins: [prefixer, rtlPlugin],
+});
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  const { i18n: activeI18n } = useTranslation();
+  const { dir } = getLanguageConfig(activeI18n.language);
+
+  useEffect(() => {
+    applyDocumentDirection(activeI18n.language);
+  }, [activeI18n.language]);
+
+  const activeTheme = useMemo(() => createAppTheme(dir), [dir]);
+
   return (
-    <ThemeProvider theme={theme} defaultMode="system">
-      <CssBaseline />
-      {children}
-    </ThemeProvider>
+    <CacheProvider value={dir === 'rtl' ? rtlCache : ltrCache}>
+      <ThemeProvider theme={activeTheme} defaultMode="system">
+        <CssBaseline />
+        {children}
+      </ThemeProvider>
+    </CacheProvider>
   );
 }
 
