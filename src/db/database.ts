@@ -37,7 +37,7 @@ export class ZarWalletDB extends Dexie {
       settings: 'key',
       accounts: '++id, accountType, currencyOrUnit, isArchived',
       assetLots: '++id, accountId, purchasedAt, quantityRemaining',
-      categories: '++id, parentId, isDeleted',
+      categories: '++id, parentId, name, isDeleted',
       tags: '++id, &name',
       contacts: '++id, name, contactType',
       debtContracts: '++id, contactId, contractType, status, nextDueDate',

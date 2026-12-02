@@ -2,7 +2,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ThemeProvider, CssBaseline, Box, CircularProgress, Typography } from '@mui/material';
 import { theme } from './theme';
-import { seedInitialData } from './db/database';
+import { seedDatabase } from './db/database';
+import { DemoDashboard } from './components/DemoDashboard';
 import { requestPersistentStorage } from './utils/storage';
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -21,7 +22,7 @@ export default function App() {
     let active = true;
 
     async function bootstrap() {
-      await seedInitialData();
+      await seedDatabase();
       await requestPersistentStorage();
       if (active) setIsReady(true);
     }
@@ -45,13 +46,7 @@ export default function App() {
         >
           <CircularProgress aria-label="Loading Zar Wallet" />
         </Box>
-      ) : (
-        <Box component="main" sx={{ p: 3 }}>
-          <Typography variant="h1" sx={{ fontSize: '1.75rem' }}>
-            Zar Wallet
-          </Typography>
-        </Box>
-      )}
+      ) : <DemoDashboard />}
     </AppProviders>
   );
 }
