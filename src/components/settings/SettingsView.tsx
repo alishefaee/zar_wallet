@@ -21,8 +21,9 @@ import {
   DateOutlet,
   DisplayOutlet,
   LanguageOutlet,
-  PinSetupOutlet,
 } from './SettingsOutlets';
+import { PinSetupOutlet } from './PinSetupOutlet';
+import { hasPinCode } from '../../utils/pinSecurity';
 
 export type SettingsSectionId =
   | 'pin'
@@ -41,7 +42,7 @@ interface SettingsMenuItem {
 }
 
 const SETTINGS_ITEMS: SettingsMenuItem[] = [
-  { id: 'pin', title: 'PIN Setup', subtitle: () => 'Security code lock' },
+  { id: 'pin', title: 'PIN Setup', subtitle: () => (hasPinCode() ? 'Enabled' : 'Disabled') },
   { id: 'backup', title: 'Backup', subtitle: () => 'Google Drive & Excel' },
   {
     id: 'date',

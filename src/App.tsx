@@ -1,11 +1,19 @@
 // src/App.tsx
 import { useEffect, useState, type ReactNode } from 'react';
-import { ThemeProvider, CssBaseline, Box, CircularProgress, Typography } from '@mui/material';
+import {
+  ThemeProvider,
+  CssBaseline,
+  Box,
+  CircularProgress,
+  Typography,
+} from '@mui/material';
 import { theme } from './theme';
 import { seedDatabase } from './db/database';
 import { requestPersistentStorage } from './utils/storage';
 import { MobileShell, type AppRoute } from './components/layout/MobileShell';
 import { SettingsView } from './components/settings/SettingsView';
+import { hasPinCode } from './utils/pinSecurity';
+import { PinLockScreen } from './components/security/PinLockScreen';
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
@@ -19,6 +27,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 export default function App() {
   const [isReady, setIsReady] = useState(false);
   const [activeRoute, setActiveRoute] = useState<AppRoute>('ledger');
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => !hasPinCode());
 
   useEffect(() => {
     let active = true;
@@ -46,6 +55,8 @@ export default function App() {
         >
           <CircularProgress aria-label="Loading Zar Wallet" />
         </Box>
+      ) : !isUnlocked ? (
+        <PinLockScreen onUnlocked={() => setIsUnlocked(true)} />
       ) : (
         <MobileShell activeRoute={activeRoute} onNavigate={setActiveRoute}>
           {activeRoute === 'settings' ? (
