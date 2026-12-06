@@ -14,7 +14,7 @@ describe('E2E: App bootstrap & security wipe', () => {
     expect(await db.tags.count()).toBeGreaterThan(0);
 
     // User creates personal data, then triggers "Forgot Security Code -> Wipe"
-    await createAccount('Secret Stash', 'CASH', 'USD', 50000);
+    await createAccount('Secret Stash', 'CASH', 'USD', '50000');
     expect(await db.accounts.count()).toBe(1);
 
     await wipeLocalDatabase();

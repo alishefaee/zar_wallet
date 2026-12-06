@@ -1,12 +1,16 @@
 // src/test/helpers.ts
 import { db } from '../db/database';
-import type { AccountType, DebtContractType } from '../db/types';
+import type {
+  AccountType,
+  DebtContractType,
+  DecimalAmount,
+} from '../db/types';
 
 export async function createAccount(
   name: string,
   accountType: AccountType,
   currencyOrUnit = 'USD',
-  initialBalance = 0
+  initialBalance: DecimalAmount = '0'
 ): Promise<number> {
   return db.accounts.add({
     name,
@@ -20,7 +24,10 @@ export async function createAccount(
   });
 }
 
-export async function createContact(name: string, contactType: 'PERSON' | 'BANK' | 'MERCHANT' = 'PERSON') {
+export async function createContact(
+  name: string,
+  contactType: 'PERSON' | 'BANK' | 'MERCHANT' = 'PERSON'
+) {
   return db.contacts.add({ name, contactType });
 }
 
@@ -28,7 +35,7 @@ export async function createDebt(
   contactId: number,
   title: string,
   contractType: DebtContractType,
-  principalAmount: number
+  principalAmount: DecimalAmount
 ) {
   return db.debtContracts.add({
     contactId,

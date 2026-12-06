@@ -8,15 +8,13 @@ import {
 } from '../../services/transactionService';
 import {
   buyAssetLot,
-  sellAssetLot,
-  getAssetSummary,
+  sellAssetLots,
+  getAssetPortfolioSummary,
 } from '../../services/assetLotService';
 import {
   createDebtContract,
-  addDebtRecord,
-  payDebtInstallment,
-  getDebtContractDetails,
-  getContactDebtSummary,
+  recordDebtRepayment,
+  updateDebtStatus,
 } from '../../services/debtService';
 
 beforeEach(async () => {
@@ -29,8 +27,8 @@ describe('Core Services E2E', () => {
       name: 'Main Bank',
       accountType: 'BANK_CHECKING',
       currencyOrUnit: 'USD',
-      initialBalance: 100000, // $1,000.00
-      cachedBalance: 100000,
+      initialBalance: '1000',
+      cachedBalance: '1000',
       colorHex: '#2563EB',
       isArchived: 0,
       createdAt: Date.now(),
@@ -39,8 +37,8 @@ describe('Core Services E2E', () => {
       name: 'Cash',
       accountType: 'CASH',
       currencyOrUnit: 'USD',
-      initialBalance: 50000, // $500.00
-      cachedBalance: 50000,
+      initialBalance: '500',
+      cachedBalance: '500',
       colorHex: '#10B981',
       isArchived: 0,
       createdAt: Date.now(),
@@ -57,11 +55,11 @@ describe('Core Services E2E', () => {
         description: 'Supermarket run',
       },
       splits: [
-        { amount: 8000, categoryId: foodCat.id, description: 'Groceries' },
-        { amount: 4000, categoryId: foodCat.id, description: 'Snacks' },
+        { amount: '80', categoryId: foodCat.id, description: 'Groceries' },
+        { amount: '40', categoryId: foodCat.id, description: 'Snacks' },
       ],
     });
-    expect((await db.accounts.get(bankId))?.cachedBalance).toBe(88000);
+    expect((await db.accounts.get(bankId))?.cachedBalance).toBe('880');
 
     // 2. Update: switch to Cash account and change total to $50
     await updateTransaction({
@@ -73,15 +71,17 @@ describe('Core Services E2E', () => {
         tagIds: [],
         description: 'Edited to Cash',
       },
-      splits: [{ amount: 5000, categoryId: foodCat.id }],
+      splits: [{ amount: '50', categoryId: foodCat.id }],
     });
-    expect((await db.accounts.get(bankId))?.cachedBalance).toBe(100000); // Restored
-    expect((await db.accounts.get(cashId))?.cachedBalance).toBe(45000);  // -$50
+    expect((await db.accounts.get(bankId))?.cachedBalance).toBe('1000'); // Restored
+    expect((await db.accounts.get(cashId))?.cachedBalance).toBe('450');  // -$50
 
     // 3. Delete: Cash balance restores to $500
     await deleteTransaction(txId);
-    expect((await db.accounts.get(cashId))?.cachedBalance).toBe(50000);
-    expect(await db.transactionSplits.where('transactionId').equals(txId).count()).toBe(0);
+    expect((await db.accounts.get(cashId))?.cachedBalance).toBe('500');
+    expect(
+      await db.transactionSplits.where('transactionId').equals(txId).count()
+    ).toBe(0);
   });
 
   it('assetLotService: tracks multi-lot purchases and calculates FIFO realized gain/loss', async () => {
@@ -89,8 +89,8 @@ describe('Core Services E2E', () => {
       name: 'Savings',
       accountType: 'BANK_SAVINGS',
       currencyOrUnit: 'USD',
-      initialBalance: 2000000, // $20,000
-      cachedBalance: 2000000,
+      initialBalance: '20000',
+      cachedBalance: '20000',
       colorHex: '#0EA5E9',
       isArchived: 0,
       createdAt: Date.now(),
@@ -99,8 +99,8 @@ describe('Core Services E2E', () => {
       name: 'Gold Coin',
       accountType: 'NON_MONETARY',
       currencyOrUnit: 'coin',
-      initialBalance: 0,
-      cachedBalance: 0,
+      initialBalance: '0',
+      cachedBalance: '0',
       colorHex: '#EAB308',
       isArchived: 0,
       createdAt: Date.now(),
@@ -110,46 +110,46 @@ describe('Core Services E2E', () => {
     await buyAssetLot({
       assetAccountId: goldId,
       quantity: 2,
-      unitBuyPrice: 200000,
+      unitBuyPrice: '2000',
       purchasedAt: 1700000000000,
       paymentAccountId: bankId,
     });
     await buyAssetLot({
       assetAccountId: goldId,
       quantity: 3,
-      unitBuyPrice: 250000,
+      unitBuyPrice: '2500',
       purchasedAt: 1710000000000,
       paymentAccountId: bankId,
     });
 
-    expect((await db.accounts.get(goldId))?.cachedBalance).toBe(5);
-    expect((await db.accounts.get(bankId))?.cachedBalance).toBe(850000); // $20k - $4k - $7.5k = $8.5k
+    expect((await db.accounts.get(goldId))?.cachedBalance).toBe('5');
+    expect((await db.accounts.get(bankId))?.cachedBalance).toBe('8500'); // $20k - $4k - $7.5k
 
     // Sell 3 coins @ $2,800 (FIFO: 2 from Lot 1 @ $2,000 + 1 from Lot 2 @ $2,500 = $6,500 cost)
-    const sale = await sellAssetLot({
+    const sale = await sellAssetLots({
       assetAccountId: goldId,
       quantityToSell: 3,
-      unitSellPrice: 280000,
-      proceedsAccountId: bankId,
+      unitSellPrice: '2800',
+      depositAccountId: bankId,
     });
 
-    expect(sale.totalProceeds).toBe(840000);     // 3 * $2,800
-    expect(sale.realizedCostBasis).toBe(650000); // $4,000 + $2,500
-    expect(sale.realizedGainLoss).toBe(190000);  // +$1,900 profit
+    expect(sale.totalProceeds).toBe('8400');     // 3 * $2,800
+    expect(sale.realizedCostBasis).toBe('6500'); // $4,000 + $2,500
+    expect(sale.realizedProfitLoss).toBe('1900'); // +$1,900 profit
 
-    const summary = await getAssetSummary(goldId);
+    const summary = await getAssetPortfolioSummary(goldId);
     expect(summary.totalQuantity).toBe(2);
-    expect(summary.weightedAverageUnitPrice).toBe(250000);
-    expect((await db.accounts.get(bankId))?.cachedBalance).toBe(1690000); // $8,500 + $8,400
+    expect(summary.weightedAverageUnitCost).toBe('2500');
+    expect((await db.accounts.get(bankId))?.cachedBalance).toBe('16900'); // $8,500 + $8,400
   });
 
-  it('debtService: handles child records inside a debt contract and installment payments', async () => {
+  it('debtService: creates installment schedules, records repayments, and updates status', async () => {
     const bankId = await db.accounts.add({
       name: 'Checking',
       accountType: 'BANK_CHECKING',
       currencyOrUnit: 'USD',
-      initialBalance: 500000, // $5,000
-      cachedBalance: 500000,
+      initialBalance: '5000',
+      cachedBalance: '5000',
       colorHex: '#2563EB',
       isArchived: 0,
       createdAt: Date.now(),
@@ -157,46 +157,44 @@ describe('Core Services E2E', () => {
     const mumId = await db.contacts.add({ name: 'Mum', contactType: 'PERSON' });
 
     // 1. Lend $2,000 to Mum (disbursed from Checking) with 2 installments
-    const { debtContractId } = await createDebtContract({
+    const debtContractId = await createDebtContract({
       contactId: mumId,
       title: 'Car Repair Loan',
       contractType: 'LENT',
-      principalAmount: 200000,
-      disburseAccountId: bankId,
-      installmentPlan: { count: 2, firstDueDate: Date.now() + 86400000 },
+      principalAmount: '2000',
+      disbursementAccountId: bankId,
+      installmentCount: 2,
+      firstInstallmentDueDate: Date.now() + 86_400_000,
     });
 
-    expect((await db.accounts.get(bankId))?.cachedBalance).toBe(300000);
+    expect((await db.accounts.get(bankId))?.cachedBalance).toBe('3000');
 
-    // 2. Add another $500 principal inside the same debt record
-    await addDebtRecord({
-      debtContractId,
-      action: 'ADD_PRINCIPAL',
-      accountId: bankId,
-      principalAmount: 50000,
-      description: 'Extra tires cost',
-    });
-
-    // 3. Pay Installment #1 ($1,000 principal)
+    // 2. Pay Installment #1 ($1,000 principal)
     const installments = await db.debtInstallments
       .where('debtContractId')
       .equals(debtContractId)
       .sortBy('installmentNumber');
 
-    await payDebtInstallment({
+    expect(installments).toHaveLength(2);
+
+    await recordDebtRepayment({
+      debtContractId,
       installmentId: installments[0].id!,
       accountId: bankId,
-      principalPaid: 100000,
+      principalPaid: '1000',
     });
 
-    const details = await getDebtContractDetails(debtContractId);
-    expect(details?.contract.principalAmount).toBe(250000);
-    expect(details?.contract.remainingAmount).toBe(150000);
-    expect(details?.totalPrincipalRepaid).toBe(100000);
-    expect(details?.installments[0].status).toBe('PAID');
+    const contractAfterFirstPay = await db.debtContracts.get(debtContractId);
+    const firstInstallment = await db.debtInstallments.get(installments[0].id!);
 
-    const contactSummary = await getContactDebtSummary(mumId);
-    expect(contactSummary.totalLentRemaining).toBe(150000);
-    expect(contactSummary.netBalance).toBe(150000);
+    expect(contractAfterFirstPay?.remainingAmount).toBe('1000');
+    expect(contractAfterFirstPay?.status).toBe('ACTIVE');
+    expect(firstInstallment?.status).toBe('PAID');
+    expect((await db.accounts.get(bankId))?.cachedBalance).toBe('4000');
+
+    // 3. Forgive remaining balance manually (bank balance stays untouched)
+    await updateDebtStatus(debtContractId, 'FORGIVEN');
+    expect((await db.debtContracts.get(debtContractId))?.status).toBe('FORGIVEN');
+    expect((await db.accounts.get(bankId))?.cachedBalance).toBe('4000');
   });
 });
