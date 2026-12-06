@@ -1,10 +1,10 @@
 // src/test/e2e/nonMonetaryAssets.test.ts
 import { describe, it, expect } from 'vitest';
-import { db } from '../../db/database';
+import { db } from '../../core/db/database';
 import {
   buyAssetLot,
   getAssetPortfolioSummary,
-} from '../../services/assetLotService';
+} from '@/core/services/assetLotService';
 import { createAccount } from '../helpers';
 
 describe('E2E: Dynamic non-monetary asset lots', () => {

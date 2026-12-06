@@ -1,19 +1,19 @@
 // src/test/e2e/settingsAndCategories.test.ts
 import { describe, it, expect, beforeEach } from 'vitest';
-import { db, seedDatabase } from '../../db/database';
+import { db, seedDatabase } from '@/core/db/database';
 import {
   CategoryServiceError,
   createCategory,
   updateCategory,
   deleteCategory,
-} from '../../services/categoryService';
+} from '@/core/services/categoryService';
 import {
   clearPinCode,
   hasPinCode,
   sanitizePinInput,
   setPinCode,
   verifyPinCode,
-} from '../../utils/pinSecurity';
+} from '../../core/utils/pinSecurity';
 
 beforeEach(async () => {
   await seedDatabase();

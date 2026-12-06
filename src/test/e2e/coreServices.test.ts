@@ -1,21 +1,21 @@
 // src/test/e2e/coreServices.test.ts
 import { describe, it, expect, beforeEach } from 'vitest';
-import { db, seedDatabase } from '../../db/database';
+import { db, seedDatabase } from '../../core/db/database';
 import {
   createTransaction,
   updateTransaction,
   deleteTransaction,
-} from '../../services/transactionService';
+} from '@/core/services/transactionService';
 import {
   buyAssetLot,
   sellAssetLots,
   getAssetPortfolioSummary,
-} from '../../services/assetLotService';
+} from '@/core/services/assetLotService';
 import {
   createDebtContract,
   recordDebtRepayment,
   updateDebtStatus,
-} from '../../services/debtService';
+} from '@/core/services/debtService';
 
 beforeEach(async () => {
   await seedDatabase();

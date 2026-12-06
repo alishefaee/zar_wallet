@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { db } from '../db/database';
+import { db } from '../core/db/database';
 
 // Polyfill matchMedia for MUI ThemeProvider (defaultMode="system")
 Object.defineProperty(window, 'matchMedia', {

@@ -1,8 +1,8 @@
 // src/test/e2e/unifiedCategoryFlow.test.ts
 import { describe, it, expect } from 'vitest';
-import { db } from '../../db/database';
-import { createTransaction } from '../../services/transactionService';
-import { addAmounts, subAmounts } from '../../utils/money';
+import { db } from '@/core/db/database';
+import { createTransaction } from '@/core/services/transactionService';
+import { addAmounts, subAmounts } from '@/core/utils/money';
 import { createAccount, createContact } from '../helpers';
 
 describe('E2E: Unified categories & credit card transfers', () => {

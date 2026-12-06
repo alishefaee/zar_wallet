@@ -1,7 +1,7 @@
 // src/test/e2e/splitAndDebtFlow.test.ts
 import { describe, it, expect } from 'vitest';
-import { db } from '../../db/database';
-import { createTransaction } from '../../services/transactionService';
+import { db } from '../../core/db/database';
+import { createTransaction } from '@/core/services/transactionService';
 import { createAccount, createContact, createDebt } from '../helpers';
 
 describe('E2E: Split transactions & multi-debt lifecycle', () => {

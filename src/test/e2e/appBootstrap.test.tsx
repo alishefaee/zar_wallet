@@ -1,8 +1,8 @@
 // src/test/e2e/appBootstrap.test.tsx
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import App from '../../App';
-import { db, wipeLocalDatabase } from '../../db/database';
+import App from '@/app/App';
+import { db, wipeLocalDatabase } from '../../core/db/database';
 import { createAccount } from '../helpers';
 
 describe('E2E: App bootstrap & security wipe', () => {

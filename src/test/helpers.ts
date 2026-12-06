@@ -1,10 +1,10 @@
 // src/test/helpers.ts
-import { db } from '../db/database';
+import { db } from '../core/db/database';
 import type {
   AccountType,
   DebtContractType,
   DecimalAmount,
-} from '../db/types';
+} from '../core/db/types';
 
 export async function createAccount(
   name: string,
