@@ -97,7 +97,7 @@ export function MobileShell({
           anchor="left"
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
-          PaperProps={{ sx: { width: 270 } }}
+          slotProps={{ paper: { sx: { width: 270 } } }}
         >
           <Box sx={{ p: 2.5 }}>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>
